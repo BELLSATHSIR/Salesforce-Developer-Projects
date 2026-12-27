@@ -1,0 +1,28 @@
+# `docker compose up --build` starts a mock Salesforce org and the REST service in front of it.
+#   REST service + Swagger UI : http://localhost:8000/docs
+#   Mock org                  : http://localhost:8080
+#
+# To use a real org instead: delete the mock-salesforce service and the depends_on entry, and replace the
+# SF_* values below with your own (or load them with `env_file: .env`). Set API_KEY to require an
+# X-API-Key header on /api/* before exposing the service beyond your machine.
+services:
+  mock-salesforce:
+    build: .
+    command: ["python", "-m", "mock_salesforce", "--host", "0.0.0.0", "--port", "8080"]
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  api:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      SF_AUTH_FLOW: password
+      SF_LOGIN_URL: http://mock-salesforce:8080
+      SF_CLIENT_ID: mock-client-id
+      SF_CLIENT_SECRET: mock-client-secret
+      SF_USERNAME: demo@example.com
+      SF_PASSWORD: demo-password
+      # API_KEY: change-me
+    depends_on:
+      - mock-salesforce
